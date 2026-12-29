@@ -1,13 +1,17 @@
 s.enzofer.fyi {
-    reverse_proxy shortener:8080
+	reverse_proxy shortener:8080
 }
 
 napkin.enzofer.fyi {
-    reverse_proxy napkin:8080
+	reverse_proxy napkin:8080
+}
+
+blog.enzofer.fyi {
+	reverse_proxy blog:8080
 }
 
 enzofer.fyi {
-    root * /website/current
-    try_files {path} /index.html
-    file_server
+	root * /website/current
+	try_files {path} /index.html
+	file_server
 }

@@ -12,3 +12,5 @@ config/*.env
 *.log
 *.tmp
 tmp/
+/data/blog/
+/backups/blog/

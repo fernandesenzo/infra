@@ -1,0 +1,32 @@
+services:
+  blog:
+    image: "${BLOG_IMAGE:?BLOG_IMAGE needs to be set}"
+    env_file:
+      - path: ../config/blog.env
+        format: raw
+    volumes:
+      - type: bind
+        source: ../data/blog
+        target: /data
+        bind:
+          create_host_path: false
+    networks:
+      - infra_reverse_proxy
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "-q", "http://127.0.0.1:8080/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "3"
+    mem_limit: 200mb
+
+networks:
+  infra_reverse_proxy:
+    external: true
+    name: infra_reverse_proxy

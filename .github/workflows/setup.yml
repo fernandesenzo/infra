@@ -90,7 +90,15 @@ jobs:
             "REMOTE_INFRA_DIR='$REMOTE_INFRA_DIR' REMOTE_WEBSITE_DIR='$remote_website_dir' bash -s" <<'REMOTE_SCRIPT'
           set -Eeuo pipefail
 
-          mkdir -p -- "$REMOTE_INFRA_DIR/compose" "$REMOTE_INFRA_DIR/caddy"
+          blog_data_dir="$REMOTE_INFRA_DIR/data/blog"
+          [[ ! -L "$REMOTE_INFRA_DIR/data" ]] \
+            || { printf 'Blog data parent path cannot be a symlink\n' >&2; exit 1; }
+          [[ ! -L "$blog_data_dir" ]] \
+            || { printf 'Blog data path cannot be a symlink\n' >&2; exit 1; }
+
+          mkdir -p -- "$REMOTE_INFRA_DIR/compose" "$REMOTE_INFRA_DIR/caddy" "$blog_data_dir"
+          [[ -d "$blog_data_dir" && ! -L "$blog_data_dir" ]] \
+            || { printf 'Blog data path is missing or is not a real directory\n' >&2; exit 1; }
 
           [[ -d "$REMOTE_WEBSITE_DIR" ]] \
             || { printf 'Website bind-mount directory does not exist: %s\n' "$REMOTE_WEBSITE_DIR" >&2; exit 1; }
